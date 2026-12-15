@@ -94,3 +94,64 @@ It isn't max flow or min-cost flow. The data has no capacities, costs or route c
 ## One-line pitch
 
 "Using 3,942 real air-freight shipments, we found the shortest delivery promise that meets a reliability target, and showed how much extra time each extra point of reliability costs."
+
+# Extensions
+
+1) Several promise tiers
+
+The idea. One promise for everyone is simple but wasteful: easy shipments get a long promise just to cover the hard ones. Giving every route its own promise is precise, but customers can't follow a dozen different numbers. Tiers sit in between, with two or three promise times, for example "Standard: 8 days" and "Extended: 11 days."
+
+What decides a shipment's tier. It has to be something known at booking, before the shipment moves:
+
+Route structure: the number of inbound legs (1–3) and outbound flights (1–3), which gives up to 9 groups.
+Planned time band: for example, a planned total under 200 h, 200–300 h, or over 300 h.
+
+Customers can't choose "express" in this data, so a tier is assigned by route, not bought.
+
+How it works.
+
+Split shipments into groups.
+For each group, find the time that covers α% of its shipments (its α-percentile). That's what the group needs.
+Sort the groups by that needed time, shortest first.
+Split them into 2 or 3 tiers. Each tier promises the longest time any of its groups needs, so every group still hits the target.
+Try every split and keep the one with the shortest average promise across all shipments.
+
+Example. Four groups need 150, 180, 240 and 300 hours:
+
+One tier: everyone gets 300 h.
+Two tiers: {150, 180} gets 180 h and {240, 300} gets 300 h.
+The average promise drops, and nobody misses the target.
+
+What to show. Average promise against the number of tiers, from 1 up to one tier per group. Expect big savings going from 1 to 2 tiers and small ones after that. This chart shows where adding tiers stops being worth it.
+
+Watch-outs. A group with very few shipments, like the 26 with 3 outbound flights, gives a shaky percentile. Merge it with a neighboring group.
+
+2) Updated promises as the shipment moves
+
+The idea. At booking you know very little, so the promise has to be wide. Once some legs have finished, part of the uncertainty is gone, and you can quote a tighter "time remaining." This is like a package-tracking estimate that narrows as the parcel gets closer.
+
+Checkpoints.
+
+Booking: nothing done yet.
+All inbound legs done: the slowest one has reached the hub.
+Outbound check-in done.
+All outbound flights landed: only delivery remains.
+
+How it works.
+
+Time used so far: at each checkpoint, add up the actual durations of the steps already finished on the shipment's critical path.
+Time remaining: actual end-to-end time minus time used so far.
+Re-quote: the promise for the remaining time is the α-percentile of remaining times across all shipments at that checkpoint.
+Compare with the naive update: the original promise T minus time used. If the re-quote is shorter, re-quoting tightens the promise.
+
+A useful twist. Split by how the shipment is doing so far, on time vs. already late at that checkpoint. A shipment running late probably needs a longer remaining promise, and one running early a shorter one. That turns the update into a small early-warning tool.
+
+What to show.
+
+Width of the promise at each checkpoint: the α-percentile of time remaining. This shows how fast uncertainty shrinks.
+Re-quote vs. naive update at each checkpoint, in hours saved.
+Share of shipments flagged at each checkpoint, where the re-quote says they'll miss the original promise.
+
+What to expect. The dashboard found that 93% of late shipments had their biggest overrun in a delivery step, which is the very last stage. So the promise may stay fairly wide until delivery is the only thing left. That's a finding in itself: it points to delivery as the step to fix.
+
+Watch-outs. Inbound legs run in parallel, so "inbound done" means the slowest one has arrived, not the first. The data has durations, not clock times, so checkpoints are defined by which steps are finished.
