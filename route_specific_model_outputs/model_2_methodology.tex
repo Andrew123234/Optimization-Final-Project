@@ -1,0 +1,14 @@
+\subsection{Model 2: Route-complexity-specific promises}
+The universal policy assigns the same promise to all shipments. Model 2 permits different promises for three route-complexity categories, defined by one, two, or three inbound legs. These categories describe shipment structure rather than airport routing decisions.
+
+Let $I$ be the fitting shipments, $N=|I|$, $J=\{1,2,3\}$, $j(i)$ the category of shipment $i$, $N_j$ its category count, $X_i$ its observed delivery duration in hours, and $\alpha$ the overall service target. Continuous $T_j\geq0$ denotes category $j$'s promise; binary $y_i$ certifies a shipment counted toward coverage. We solve
+\begin{align*}
+\min\quad & \frac{1}{N}\sum_{j\in J}N_jT_j \\
+\text{s.t.}\quad &T_{j(i)}\geq X_i y_i &&\forall i\in I,\\
+&\sum_{i\in I}y_i\geq\lceil\alpha N\rceil,\\
+&T_j\geq0 &&\forall j\in J,\\
+&y_i\in\{0,1\} &&\forall i\in I.
+\end{align*}
+The objective weights each promise by the number of shipments receiving it. Coverage is enforced across the entire sample, allowing the optimizer to allocate reliability across categories rather than imposing the same target independently in each category. A zero certificate does not imply lateness; achieved coverage is evaluated directly from observed durations and assigned promises.
+
+We implement the mixed-integer program in Gurobi, using category-specific maximum durations as bounds, feasible fitting-sample warm starts, and valid shortest-first certificate ordering within each category. We record solver status, runtime, bound and optimality gap; incumbents are not called optimal without certification. An exact order-statistic dynamic program independently verifies objective values. All targets reuse Model 1's saved 70/30 split: category promises are fitted on training shipments and evaluated on the same held-out shipments as the universal policy. Testing average promises use testing category proportions. Because reliability is constrained globally, category-specific coverage may differ substantially; we report these differences alongside overall performance.
