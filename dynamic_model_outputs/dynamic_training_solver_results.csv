@@ -1,0 +1,8 @@
+model_name,service_target,sample_size,required_on_time_count,solver_status,solver_status_code,is_optimal,runtime_seconds,mip_gap,optimal_buffer_hours,objective_value,certified_count,solver_message
+dynamic_universal_buffer,0.7,2759,1932,OPTIMAL,2,True,0.03299999237060547,0.0,-3.033333333333333,272.7356953002295,1932,
+dynamic_universal_buffer,0.75,2759,2070,OPTIMAL,2,True,0.06700015068054199,0.0,4.0,279.7690286335629,2070,
+dynamic_universal_buffer,0.8,2759,2208,OPTIMAL,2,True,0.06999993324279785,0.0,19.316666666666666,295.0856953002295,2208,
+dynamic_universal_buffer,0.85,2759,2346,OPTIMAL,2,True,0.04999995231628418,0.0,37.916666666666664,313.68569530022944,2346,
+dynamic_universal_buffer,0.9,2759,2484,OPTIMAL,2,True,0.06699991226196289,0.0,75.06666666666666,350.8356953002294,2484,
+dynamic_universal_buffer,0.95,2759,2622,OPTIMAL,2,True,0.0710000991821289,0.0,163.2,438.96902863356286,2622,
+dynamic_universal_buffer,0.99,2759,2732,OPTIMAL,2,True,0.03900003433227539,0.0,461.26666666666665,737.0356953002295,2732,
